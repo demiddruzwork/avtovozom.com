@@ -4,7 +4,7 @@ Review route: `/preview/drive`. The production homepage is unchanged.
 
 ## Experience
 
-The hero renders a BMW M4 Competition in WebGL with Three.js. Scroll drives wheel travel, camera position and three chapters. Horizontal dragging and the arrow keys rotate the car. Buttons and a range input select chapters. The exact damped response preserves velocity between scroll events. The first draw warms the GPU before the visible approach. Rendering stops while idle or hidden. Pause and OS reduced motion are supported. Small screens and devices with four or fewer logical cores skip the mirror pass and dynamic shadow map, keeping contact shadows.
+The hero features a silver Changan Qiyuan A06 in Shanghai. Scroll drives camera movement and three chapters. A horizontal swipe, arrow keys or the on-screen controls select one of three matched views. Rotation is discrete. The preview does not include a 360° mesh. The camera maintains velocity between scroll events and rests while idle or hidden. Pause and reduced motion are supported. The photo dialogue loads original catalogue shots when opened and supports swipes, arrow keys and Escape. If the catalogue images are unavailable at build time the button goes directly to the vehicle listing.
 
 The catalogue loads the existing `/cars` endpoint, with fresh arrivals, a RUB 3 million filter and new cars. Listing links open the live company catalogue. Existing price components remain the price source. If loading fails, the page shows a recovery action rather than invented inventory.
 
@@ -14,7 +14,7 @@ The quote form collects model, budget, delivery city, name and phone. It uses th
 
 Existing tokens remain the source: accent `#0EA5E9`, hover `#0284C7`, ink `#0F172A`, soft accent `#E0F2FE`, background `#F1F5F9`. Existing AVTOVOZOM logo files are reused.
 
-`public/drive/3d/credits.txt` lists the model provenance, licenses and derivatives. The GLB metadata and upstream attribution identify SRT Performance and CC BY 4.0. The original Sketchfab listing was unavailable on 2026-12-14. Verify the rights independently before a commercial launch. A real Shanghai Bund HDR panorama lights the vehicle. The generated 1923×818 Shanghai terrace is a background plate, not a photograph of sale inventory. Wheel pivots, lighting, materials and the ground reflection are rendered at runtime. The main GLB weighs about 5.8 MB, the HDR 1.6 MB and the background about 0.5 MB. Earlier Zeekr and pavilion assets are excluded from the hosted build.
+`public/drive/a06/credits.txt` documents the three ImageGen campaign scenes. Each 1838×856 image includes the vehicle, ground and reflections. They are illustrations. Original photos for comparison come from [listing 964](https://avtovozom.com/catalog/changan/qiyuan-a06/964). Earlier 3D, Zeekr and pavilion assets are excluded from the hosted build.
 
 Manrope is now vendored from Google Fonts under SIL OFL in `public/fonts/manrope`. This preserves the typeface and allows builds without downloading fonts. The local preview cache flag is opt-in: `AVTOVOZOM_PREVIEW_NO_CACHE=1`.
 
@@ -28,6 +28,6 @@ Standard production pages continue on avtovozom.com. The actual React implementa
 
 ## Validation
 
-`npm run build` passes for the full project. Desktop 1440×900 and mobile 390×844 were reviewed in the browser. Catalogue filtering, chapter navigation, motion control, accordion and invalid form feedback were exercised. No real lead was sent during QA. The export's isolated tests stub every upstream call and verify route restrictions, request limits, consent gating and removal of incoming credentials.
+`npm run build` passes for the full project. Desktop and mobile layouts were reviewed in a browser, including chapter navigation, angle switching and the original photo gallery. No real lead was sent during QA. The export's isolated tests stub every upstream call and verify route restrictions, request limits, consent gating and removal of incoming credentials.
 
 Before production integration: obtain visual acceptance, resolve existing framework advisories, check the current live branch for integration conflicts and verify one explicitly identified test lead end to end.

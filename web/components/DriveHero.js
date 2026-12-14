@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import DriveA06 from "./DriveA06";
 import SiteLogo from "./SiteLogo";
 import { COMPANY, phoneHref } from "../lib/companyInfo";
 import s from "../styles/drive.module.css";
 
 const clamp = (n) => Math.min(1, Math.max(0, n));
-const DriveWebGLScene = dynamic(() => import("./DriveWebGLScene"), { ssr: false });
 const CHAPTERS = ["Выбор машины", "Проверка и доставка", "Получение"];
 
-export default function DriveHero() {
+export default function DriveHero({ photos = [] }) {
   const track = useRef(null);
   const scene = useRef(null);
   const motion = useRef({ reduced: false, paused: false });
@@ -16,7 +15,6 @@ export default function DriveHero() {
   const chapterRef = useRef(0);
   const [chapter, setChapter] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [sceneStatus, setSceneStatus] = useState("loading");
   useEffect(() => { motion.current.paused = paused; motion.current.wake?.(); }, [paused]);
 
   const paintProgress = useCallback((p) => {
@@ -42,7 +40,7 @@ export default function DriveHero() {
       motion.current.reduced = reduced;
       stage.dataset.motion = reduced || motion.current.paused ? "still" : "moving";
       targetProgress.current = reduced ? 0 : p;
-      if (motion.current.paused || stage.dataset.sceneStatus === "error") paintProgress(targetProgress.current);
+      if (motion.current.paused || reduced) paintProgress(targetProgress.current);
       motion.current.wake?.();
       stage.style.setProperty("--progress", p.toFixed(4));
       const slider = root.querySelector("input[type=range]");
@@ -64,10 +62,6 @@ export default function DriveHero() {
     };
   }, [paintProgress]);
 
-  useEffect(() => {
-    if (sceneStatus === "error") paintProgress(targetProgress.current);
-  }, [sceneStatus, paintProgress]);
-
   function scrub(value) {
     const el = track.current;
     const start = el.getBoundingClientRect().top + window.scrollY;
@@ -79,10 +73,9 @@ export default function DriveHero() {
 
   return (
     <section className={s.track} ref={track} aria-label="Из Китая в ваш гараж">
-      <div className={s.scene} ref={scene} data-chapter={chapter} data-scene-status={sceneStatus}>
-        <DriveWebGLScene targetProgress={targetProgress} motion={motion} onProgress={paintProgress} onStatus={setSceneStatus} />
+      <div className={s.scene} ref={scene} data-chapter={chapter}>
+        <DriveA06 photos={photos} chapter={chapter} paused={paused} motion={motion} targetProgress={targetProgress} onProgress={paintProgress} />
         <div className={s.shade} aria-hidden="true" />
-        {sceneStatus === "loading" && <div className={s.sceneStatus} role="status">Загружаем 3D-модель…</div>}
         <header className={s.header}>
           <SiteLogo variant="light" className={s.logo} />
           <nav aria-label="Основная навигация" className={s.nav}>
@@ -113,7 +106,6 @@ export default function DriveHero() {
           <p className={s.heroLead}>Согласуем место встречи и передадим<br />машину вместе с документами.</p>
           <a href="#cars" className={s.primary}>Выбрать автомобиль <span aria-hidden="true">↓</span></a>
         </div>
-        <div className={s.carCaption}><span className={s.captionLine} /><strong>BMW M4 Competition</strong>{sceneStatus === "ready" && <span className={s.captionSub}>↔  Потяните, чтобы повернуть</span>}</div>
         <div className={s.sceneBottom}>
           <div className={s.scrollHint}><span aria-hidden="true">↓</span> Листайте, чтобы продолжить</div>
           <div className={s.chapterControl}>

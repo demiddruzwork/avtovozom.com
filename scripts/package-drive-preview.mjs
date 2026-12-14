@@ -12,7 +12,7 @@ const assets = {};
 const mime = { '.txt': 'text/plain; charset=utf-8', '.hdr': 'application/octet-stream', '.glb':'model/gltf-binary', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 async function add(file, url) {
   const ext = path.extname(file);
-  if (!mime[ext] || url === '/drive/pavilion.webp' || url === '/drive/zeekr-007.webp') return;
+  if (!mime[ext]) return;
   assets[url] = { type: mime[ext], data: (await readFile(file)).toString('base64') };
 }
 async function walk(dir, prefix) {
@@ -24,7 +24,7 @@ async function walk(dir, prefix) {
   }
 }
 await walk(path.join(root, 'web/.next/static'), '/_next/static');
-await walk(path.join(root, 'web/public/drive'), '/drive');
+await walk(path.join(root, 'web/public/drive/a06'), '/drive/a06');
 for (const name of ['logo-avtovozom.png', 'logo-avtovozom-white.png', 'favicon.png']) await add(path.join(root, 'web/public', name), `/${name}`);
 const worker = `// Generated from the reviewed Next.js page. No Next.js server or server-side source runs here.
 const HTML = ${JSON.stringify(html)};
@@ -114,5 +114,5 @@ await writeFile(path.join(destination, 'worker/index.js'), worker);
 await writeFile(path.join(destination, 'dist/server/index.js'), worker);
 await writeFile(path.join(destination, 'dist/.openai/hosting.json'), await readFile(path.join(destination, '.openai/hosting.json')));
 await writeFile(path.join(destination, 'package.json'), JSON.stringify({name:'avtovozom-drive-preview',private:true,type:'module',scripts:{preview:'node preview.mjs'}},null,2));
-await writeFile(path.join(destination, 'README.md'), '# AVTOVOZOM: private homepage preview\n\nGenerated from the GitHub source branch codex/interactive-home-20261214.\nOnly compiled public UI assets are bundled. No credentials or original server source are included.\nCatalogue and lead requests use the fixed public AVTOVOZOM API. No auth cookies or tokens are forwarded.\nThe scene uses Three.js, a Meshopt GLB with individual wheel pivots, HDR lighting and an illustrated Shanghai skyline. Asset credits at /drive/3d/credits.txt.\n');
+await writeFile(path.join(destination, 'README.md'), '# AVTOVOZOM: private homepage preview\n\nGenerated from the GitHub source branch codex/interactive-home-20261214.\nOnly compiled public UI assets are bundled. No credentials or original server source are included.\nCatalogue and lead requests use the fixed public AVTOVOZOM API. No auth cookies or tokens are forwarded.\nThree matched Changan Qiyuan A06 views follow the scroll position. The gallery loads dealer photos on demand. Asset notes at /drive/a06/credits.txt.\n');
 console.log(JSON.stringify({assets:Object.keys(assets).length,worker_bytes:Buffer.byteLength(worker),destination}));
