@@ -84,7 +84,37 @@ export default function DriveA06({ photos, chapter, motion, targetProgress, onPr
   const camera = useRef(null);
   const [angle, setAngle] = useState(0);
   const [gallery, setGallery] = useState(false);
-  const step = delta => setAngle(i => modulo(i + delta, VIEWS.length));
+  const [ready, setReady] = useState(0);
+  const lastReady = useRef(0);
+  const firstReady = VIEWS.findIndex((_, i) => ready & (1 << i));
+  const shown = (ready & (1 << angle)) || !ready ? angle
+    : ready & (1 << lastReady.current) ? lastReady.current : firstReady;
+  useEffect(() => { lastReady.current = shown; }, [shown]);
+
+  useEffect(() => {
+    // Listen before checking complete: the initial request can finish before hydration.
+    const cleanups = Array.from(camera.current.querySelectorAll("img"), (img, i) => {
+      let retry = 0, timer;
+      const loaded = () => setReady(flags => flags | (1 << i));
+      const failed = () => {
+        if (timer || retry >= 3) return;
+        timer = setTimeout(() => {
+          timer = null;
+          img.src = "/drive/a06/" + VIEWS[i].id + ".webp?retry=" + (++retry);
+        }, [200, 700, 1800][retry]);
+      };
+      img.addEventListener("load", loaded);
+      img.addEventListener("error", failed);
+      if (img.complete) img.naturalWidth ? loaded() : failed();
+      return () => {
+        clearTimeout(timer);
+        img.removeEventListener("load", loaded);
+        img.removeEventListener("error", failed);
+      };
+    });
+    return () => cleanups.forEach(cleanup => cleanup());
+  }, []);
+  const step = delta => setAngle(modulo(shown + delta, VIEWS.length));
   const swipe = useSwipe(step);
   useEffect(() => { if (!paused) setAngle(chapter); }, [chapter, paused]);
 
@@ -145,8 +175,8 @@ export default function DriveA06({ photos, chapter, motion, targetProgress, onPr
   }, [motion, targetProgress, onProgress]);
 
   return <>
-    <div className={s.a06Stage} ref={stage} data-view={VIEWS[angle].id}
-      role="group" tabIndex={0} aria-label={"Changan Qiyuan A06. " + VIEWS[angle].name + ". Используйте стрелки для смены ракурса."}
+    <div className={s.a06Stage} ref={stage} data-view={VIEWS[shown].id}
+      role="group" tabIndex={0} aria-label={"Changan Qiyuan A06. " + VIEWS[shown].name + ". Используйте стрелки для смены ракурса."}
       {...swipe} onKeyDown={e => {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1);
@@ -154,8 +184,8 @@ export default function DriveA06({ photos, chapter, motion, targetProgress, onPr
       }}>
       <div ref={camera} className={s.a06Lens}>
         {VIEWS.map(({ id, name }, i) => <img key={id} className={s.a06Shot}
-          data-active={i === angle} draggable={false} alt={"Changan Qiyuan A06. " + name}
-          aria-hidden={i !== angle} src={"/drive/a06/" + id + ".webp"}
+          data-active={i === shown} draggable={false} alt={"Changan Qiyuan A06. " + name}
+          aria-hidden={i !== shown} src={"/drive/a06/" + id + ".webp"}
           loading="eager" decoding="async" />)}
       </div>
     </div>
