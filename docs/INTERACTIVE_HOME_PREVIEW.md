@@ -4,7 +4,7 @@ Review route: `/preview/drive`. The production homepage is unchanged.
 
 ## Experience
 
-The car and architectural environment are separate raster layers, composed in CSS. Scroll position controls the approach, background perspective and three chapters. Pointer parallax is supplementary. A range input and chapter buttons provide keyboard and pointer alternatives. Motion can be disabled and the OS reduced-motion setting is respected. This is a **2.5D composition**, not a video or a freely rotatable 3D vehicle model.
+The hero renders a BMW M4 Competition in WebGL with Three.js. Scroll drives wheel travel, camera position and three chapters. Horizontal dragging and the arrow keys rotate the car. Buttons and a range input select chapters. The exact damped response preserves velocity between scroll events. The first draw warms the GPU before the visible approach. Rendering stops while idle or hidden. Pause and OS reduced motion are supported. Small screens and devices with four or fewer logical cores skip the mirror pass and dynamic shadow map, keeping contact shadows.
 
 The catalogue loads the existing `/cars` endpoint, with fresh arrivals, a RUB 3 million filter and new cars. Listing links open the live company catalogue. Existing price components remain the price source. If loading fails, the page shows a recovery action rather than invented inventory.
 
@@ -14,7 +14,7 @@ The quote form collects model, budget, delivery city, name and phone. It uses th
 
 Existing tokens remain the source: accent `#0EA5E9`, hover `#0284C7`, ink `#0F172A`, soft accent `#E0F2FE`, background `#F1F5F9`. Existing AVTOVOZOM logo files are reused.
 
-`public/drive/zeekr-007.webp` is an AI-assisted advertising cutout based on the existing `public/promo/hero-zeekr007-full.png` photograph. It is labelled a visualization, not evidence of a specific sale vehicle. `pavilion.webp` is a generated architectural environment. Both were made using the built-in image generation tool, then converted to WebP. Combined size is about 330 KB. Original generation files stay outside source control. No third-party 3D model or runtime animation package was introduced.
+`public/drive/3d/credits.txt` lists the model provenance, licenses and derivatives. The GLB metadata and upstream attribution identify SRT Performance and CC BY 4.0. The original Sketchfab listing was unavailable on 2026-12-14. Verify the rights independently before a commercial launch. A real Shanghai Bund HDR panorama lights the vehicle. The generated 1923×818 Shanghai terrace is a background plate, not a photograph of sale inventory. Wheel pivots, lighting, materials and the ground reflection are rendered at runtime. The main GLB weighs about 5.8 MB, the HDR 1.6 MB and the background about 0.5 MB. Earlier Zeekr and pavilion assets are excluded from the hosted build.
 
 Manrope is now vendored from Google Fonts under SIL OFL in `public/fonts/manrope`. This preserves the typeface and allows builds without downloading fonts. The local preview cache flag is opt-in: `AVTOVOZOM_PREVIEW_NO_CACHE=1`.
 

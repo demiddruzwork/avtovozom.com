@@ -9,10 +9,10 @@ if (!process.argv[2] || destination === root || destination === path.parse(desti
 const html = await readFile(path.join(root, 'web/.next/server/pages/preview/drive.html'), 'utf8');
 if (!html.includes('Из Китая.') || !html.includes('__NEXT_DATA__')) throw new Error('Unexpected rendered page.');
 const assets = {};
-const mime = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+const mime = { '.txt': 'text/plain; charset=utf-8', '.hdr': 'application/octet-stream', '.glb':'model/gltf-binary', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 async function add(file, url) {
   const ext = path.extname(file);
-  if (!mime[ext]) return;
+  if (!mime[ext] || url === '/drive/pavilion.webp' || url === '/drive/zeekr-007.webp') return;
   assets[url] = { type: mime[ext], data: (await readFile(file)).toString('base64') };
 }
 async function walk(dir, prefix) {
@@ -89,7 +89,13 @@ export default {
   if (!['GET','HEAD'].includes(request.method)) return text('Method not allowed',405);
   const asset = ASSETS[pathname];
   if (asset) {
-    const bytes = Uint8Array.from(atob(asset.data),c => c.charCodeAt(0));
+    const bytes = new Uint8Array(Math.floor(asset.data.length*3/4) - (asset.data.endsWith('==')?2:asset.data.endsWith('=')?1:0));
+    if (request.method !== 'HEAD') {
+      for (let i=0, j=0;i<asset.data.length;i+=65536) {
+        const block = atob(asset.data.slice(i, i+65536));
+        for(let k=0;k<block.length;k++) bytes[j++] = block.charCodeAt(k);
+      }
+    }
     return new Response(request.method === 'HEAD' ? null : bytes,{headers:{...headers,'Content-Type':asset.type,'Cache-Control':'public, max-age=86400'}});
   }
   if (pathname === '/' || pathname === '/preview/drive' || pathname === '/preview/drive/') return new Response(request.method === 'HEAD' ? null : HTML,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
@@ -108,5 +114,5 @@ await writeFile(path.join(destination, 'worker/index.js'), worker);
 await writeFile(path.join(destination, 'dist/server/index.js'), worker);
 await writeFile(path.join(destination, 'dist/.openai/hosting.json'), await readFile(path.join(destination, '.openai/hosting.json')));
 await writeFile(path.join(destination, 'package.json'), JSON.stringify({name:'avtovozom-drive-preview',private:true,type:'module',scripts:{preview:'node preview.mjs'}},null,2));
-await writeFile(path.join(destination, 'README.md'), '# AVTOVOZOM: private homepage preview\n\nGenerated from the GitHub source branch codex/interactive-home-20261214.\nOnly compiled public UI assets are bundled. No credentials or original server source are included.\nCatalogue and lead requests use the fixed public AVTOVOZOM API. No auth cookies or tokens are forwarded.\nThe scene is a layered interactive 2.5D composition, not a video or a freely rotatable 3D mesh.\n');
+await writeFile(path.join(destination, 'README.md'), '# AVTOVOZOM: private homepage preview\n\nGenerated from the GitHub source branch codex/interactive-home-20261214.\nOnly compiled public UI assets are bundled. No credentials or original server source are included.\nCatalogue and lead requests use the fixed public AVTOVOZOM API. No auth cookies or tokens are forwarded.\nThe scene uses Three.js, a Meshopt GLB with individual wheel pivots, HDR lighting and an illustrated Shanghai skyline. Asset credits at /drive/3d/credits.txt.\n');
 console.log(JSON.stringify({assets:Object.keys(assets).length,worker_bytes:Buffer.byteLength(worker),destination}));

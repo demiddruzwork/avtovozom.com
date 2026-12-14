@@ -47,7 +47,7 @@ export default function DrivePreview({ initialCars = [], total = 0, catalogAvail
   }
   return (
     <>
-      <Head><title>Из Китая в ваш гараж | Автовозом</title><meta name="robots" content="noindex, nofollow" /><meta name="description" content="Автомобили из Китая напрямую от дилеров. Подбор, проверка и доставка с понятной стоимостью." /><link rel="preload" href="/drive/pavilion.webp" as="image" /><link rel="preload" href="/drive/zeekr-007.webp" as="image" /></Head>
+      <Head><title>Из Китая в ваш гараж | Автовозом</title><link rel="preload" href="/drive/3d/bund-terrace.webp" as="image" /><link rel="preload" href="/drive/3d/bmw-m4.optimized.glb" as="fetch" crossOrigin="anonymous" /><meta name="robots" content="noindex, nofollow" /><meta name="description" content="Каталог автомобилей из Китая, подбор и доставка. Рассмотрите автомобиль и подготовьте запрос на расчёт." /></Head>
       <main className={s.page}>
         <a href="#cars" className={s.skip}>Перейти к автомобилям</a>
         <DriveHero />
@@ -64,7 +64,7 @@ export default function DrivePreview({ initialCars = [], total = 0, catalogAvail
           <div className={s.steps}>{STEPS.map(([title, text], i) => <div key={title} className={s.step} data-open={step === i}><h3><button aria-expanded={step === i} aria-controls={`drive-step-${i}`} onClick={() => setStep(step === i ? -1 : i)}><span className={s.stepNumber}>0{i + 1}</span><span>{title}</span><span className={s.stepToggle} aria-hidden="true">{step === i ? "−" : "+"}</span></button></h3><div id={`drive-step-${i}`} hidden={step !== i}><p>{text}</p></div></div>)}</div>
         </section>
         <div className={s.quoteWrap}><DriveQuoteForm /></div>
-        <footer className={s.footer}><div><SiteLogo /><p>Из Китая. В ваш гараж.</p></div><nav aria-label="Информация"><a href="/catalog">Каталог</a><a href="/faq">Вопросы и ответы</a><a href="/contacts">Контакты</a></nav><div><a href={`tel:${phoneHref()}`}>{COMPANY.phone}</a><a href={COMPANY.telegramUrl} target="_blank" rel="noopener noreferrer">Наш Telegram ↗</a></div><div className={s.footerLegal}><span>© {new Date().getFullYear()} Автовозом</span><a href="/privacy">Политика обработки данных</a><a href="/terms">Пользовательское соглашение</a></div></footer>
+        <footer className={s.footer}><div><SiteLogo /><p>Из Китая. В ваш гараж.</p></div><nav aria-label="Информация"><a href="/catalog">Каталог</a><a href="/faq">Вопросы и ответы</a><a href="/contacts">Контакты</a></nav><div><a href={`tel:${phoneHref()}`}>{COMPANY.phone}</a><a href={COMPANY.telegramUrl} target="_blank" rel="noopener noreferrer">Наш Telegram ↗</a></div><div className={s.footerLegal}><span>© {new Date().getFullYear()} Автовозом</span><a href="/privacy">Политика обработки данных</a><a href="/terms">Пользовательское соглашение</a><a href="/drive/3d/credits.txt">Авторы 3D-сцены</a></div></footer>
       </main>
     </>
   );
