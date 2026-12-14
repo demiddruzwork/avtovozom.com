@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   compress: true,
+  webpack(config) {
+    // Opt-in for a local preview on a disk with little free space.
+    if (process.env.AVTOVOZOM_PREVIEW_NO_CACHE === "1") config.cache = false;
+    return config;
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

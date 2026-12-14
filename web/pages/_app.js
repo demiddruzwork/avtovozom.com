@@ -155,6 +155,7 @@ export default function App({ Component, pageProps }) {
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
       <ReviewModeChrome
+        immersivePreview={Component.immersivePreview === true}
         showFooter={showFooter}
         showMobileBottomNav={showMobileBottomNav}
         installPromptAllowed={installPromptAllowed}
@@ -167,7 +168,7 @@ export default function App({ Component, pageProps }) {
   );
 }
 
-function ReviewModeChrome({ children, showFooter, showMobileBottomNav, installPromptAllowed }) {
+function ReviewModeChrome({ children, showFooter, showMobileBottomNav, installPromptAllowed, immersivePreview = false }) {
   const { reviewMode } = useSiteMode();
   const [cookieConsent, setCookieConsent] = useState(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -183,6 +184,8 @@ function ReviewModeChrome({ children, showFooter, showMobileBottomNav, installPr
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  if (immersivePreview) return <div className={`app-chrome ${manrope.variable} ${manrope.className}`}>{children}</div>;
 
   return (
     <div className={`app-chrome ${manrope.variable} ${manrope.className}`}>

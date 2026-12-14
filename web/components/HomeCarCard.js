@@ -18,6 +18,7 @@ export default function HomeCarCard({
   role,
   "data-home-car-id": dataHomeCarId,
   imagePriority = false,
+  hrefOverride,
 }) {
   if (!car) return null;
 
@@ -31,7 +32,7 @@ export default function HomeCarCard({
   return (
     <article className={rootCls} role={role} data-home-car-id={dataHomeCarId ?? car.id}>
       <Link
-        href={listingCarHref(car)}
+        href={hrefOverride || listingCarHref(car)}
         className={isDesktop ? "catalog-card__main home-d-card__main" : "catalog-card__main home-m-card__main"}
         draggable={draggable}
         onClickCapture={onClickCapture}
